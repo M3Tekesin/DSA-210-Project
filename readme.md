@@ -304,3 +304,56 @@ Directionally negative but not significant at 0.05:
 - **Composite NSFW index:** shows statistically significant negative association in correlation tests and in the high-vs-low big-team month comparison, but evidence weakens when adding month fixed effects.
 
 These results suggest that any detectable relationship is more visible when measuring broader NSFW interest (multiple keywords), and that seasonality/aggregation effects may meaningfully influence conclusions.
+---
+
+## Machine Learning Analysis
+
+To complement the hypothesis testing results, we applied machine learning methods
+to evaluate whether football match activity can *predict* NSFW search behavior,
+rather than merely being statistically associated with it.
+
+### Problem Formulation
+
+Two prediction tasks were considered:
+
+1. **Regression:** Predict the exact monthly NSFW trend value.
+2. **Classification:** Predict whether a month exhibits **high** versus **low**
+   NSFW interest, where “high” is defined as being above the median trend value.
+
+The feature set included monthly match-intensity variables
+(`matches_total`, `big_matches`, `unique_match_days`, `big_share`) and
+lagged variables capturing temporal dependence (previous month’s NSFW trend
+and match count).
+
+### Models and Evaluation
+
+- **Regression model:** Ridge Regression  
+  Evaluated using RMSE and R².
+
+- **Classification models:** Logistic Regression and Random Forest  
+  Evaluated using Accuracy, Precision, Recall, F1-score, and confusion matrices.
+
+Train–test splits respected time ordering (no shuffling) to avoid temporal
+information leakage.
+
+### Machine Learning Results
+
+Regression models exhibited limited predictive performance. While prediction
+error decreased after introducing lagged variables, R² values remained low or
+slightly negative, indicating that football match features alone are insufficient
+to precisely predict monthly NSFW trend magnitudes.
+
+Classification models performed more robustly. Logistic Regression achieved
+approximately **75% accuracy** and demonstrated strong recall for high-NSFW
+months. Random Forest models did not outperform Logistic Regression, suggesting
+that simpler linear decision boundaries generalize better given the dataset size
+and monthly aggregation level.
+
+### Interpretation
+
+The machine learning findings align with the hypothesis testing results.
+Football match activity appears to act as a **contextual indicator** rather than
+a primary driver of NSFW search behavior. Predictive performance improves when
+the task is framed as identifying periods of elevated NSFW interest instead of
+predicting exact trend values, highlighting the noisy and multifactorial nature
+of aggregated monthly search behavior.
